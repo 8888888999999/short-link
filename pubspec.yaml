@@ -1,7 +1,7 @@
 name: my_tiny_url
 description: 小短链 — 基于 is.gd / v.gd 官方 API 的短链工具（短链、历史、二维码）
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.0.1+2
 
 environment:
   sdk: '>=3.4.0 <4.0.0'

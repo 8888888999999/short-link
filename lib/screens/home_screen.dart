@@ -62,6 +62,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     setState(() {
       _error = null;
+      _result = null;
       _loading = true;
     });
 
@@ -117,6 +118,10 @@ class _HomeScreenState extends State<HomeScreen> {
             onSelectionChanged: (selection) {
               if (selection.isNotEmpty) {
                 state.service = selection.first;
+                setState(() {
+                  _error = null;
+                  _result = null;
+                });
               }
             },
           ),

@@ -106,9 +106,10 @@ class ShortenerApi {
       throw ShortenerApiException(code: 0, message: '网络请求失败：$e');
     }
 
+    final body = utf8.decode(resp.bodyBytes, allowMalformed: true);
     Map<String, dynamic>? data;
     try {
-      final decoded = jsonDecode(utf8.decode(resp.bodyBytes));
+      final decoded = jsonDecode(body);
       if (decoded is Map<String, dynamic>) data = decoded;
     } catch (_) {
       // 交给下面统一报错
@@ -118,6 +119,21 @@ class ShortenerApi {
     if (data != null && data['errorcode'] != null) {
       throw _fromPayload(data, resp.statusCode);
     }
+
+    // Cloudflare 人机验证（is.gd 上常见）：返回的是 HTML 挑战页而不是 JSON。
+    final challenged = resp.headers['cf-mitigated'] == 'challenge' ||
+        body.contains('Just a moment') ||
+        body.contains('cf-chl');
+    if (challenged) {
+      final other = uri.host == 'is.gd' ? 'v.gd' : 'is.gd';
+      throw ShortenerApiException(
+        code: 4,
+        message: '${uri.host} 被 Cloudflare 人机验证拦截（HTTP ${resp.statusCode}），'
+            '不是链接的问题，请切换到 $other 或稍后再试',
+        httpStatus: resp.statusCode,
+      );
+    }
+
     throw ShortenerApiException(
       code: 4,
       message: '服务返回异常（HTTP ${resp.statusCode}）',

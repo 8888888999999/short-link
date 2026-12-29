@@ -92,6 +92,25 @@ void main() {
       expect(captured.queryParameters['shorturl'], 'https://v.gd/example');
     });
 
+    test('Cloudflare 人机验证 403 给出可读提示', () async {
+      final client = MockClient((request) async => http.Response(
+            '<!DOCTYPE html><html><head><title>Just a moment...</title></head></html>',
+            403,
+            headers: {
+              'cf-mitigated': 'challenge',
+              'content-type': 'text/html; charset=utf-8',
+            },
+          ));
+      final api = ShortenerApi(client: client);
+      await expectLater(
+        api.shorten(service: ShortenerService.isgd, url: 'https://example.com'),
+        throwsA(isA<ShortenerApiException>()
+            .having((e) => e.httpStatus, 'httpStatus', 403)
+            .having((e) => e.message, 'message', contains('Cloudflare'))
+            .having((e) => e.message, 'message', contains('v.gd'))),
+      );
+    });
+
     test('频率限制错误码 3', () async {
       final client = MockClient(
           (request) async => _jsonResponse({'errorcode': 3, 'errormessage': 'rate limited'}, 502));
