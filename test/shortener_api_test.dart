@@ -7,6 +7,15 @@ import 'package:http/testing.dart';
 import 'package:my_tiny_url/models/shortener_service.dart';
 import 'package:my_tiny_url/services/shortener_api.dart';
 
+
+http.Response _jsonResponse(Map<String, dynamic> body, int status) {
+  return http.Response.bytes(
+    utf8.encode(jsonEncode(body)),
+    status,
+    headers: const {'content-type': 'application/json; charset=utf-8'},
+  );
+}
+
 void main() {
   group('输入校验', () {
     test('URL 必须以 http/https 开头', () {
@@ -30,10 +39,7 @@ void main() {
       late Uri captured;
       final client = MockClient((request) async {
         captured = request.url;
-        return http.Response(
-          jsonEncode({'shorturl': 'https://v.gd/R709K6'}),
-          200,
-        );
+        return _jsonResponse({'shorturl': 'https://v.gd/R709K6'}, 200);
       });
       final api = ShortenerApi(client: client);
 
@@ -55,10 +61,8 @@ void main() {
     });
 
     test('错误码映射（3 = 频率限制）', () async {
-      final client = MockClient((request) async => http.Response(
-            jsonEncode({'errorcode': 2, 'errormessage': '已存在'}),
-            406,
-          ));
+      final client = MockClient(
+          (request) async => _jsonResponse({'errorcode': 2, 'errormessage': '已存在'}, 406));
       final api = ShortenerApi(client: client);
       await expectLater(
         api.shorten(
@@ -76,10 +80,7 @@ void main() {
       late Uri captured;
       final client = MockClient((request) async {
         captured = request.url;
-        return http.Response(
-          jsonEncode({'url': 'https://www.example.com/blah'}),
-          200,
-        );
+        return _jsonResponse({'url': 'https://www.example.com/blah'}, 200);
       });
       final api = ShortenerApi(client: client);
       final url = await api.expand(
@@ -92,10 +93,8 @@ void main() {
     });
 
     test('频率限制错误码 3', () async {
-      final client = MockClient((request) async => http.Response(
-            jsonEncode({'errorcode': 3, 'errormessage': 'rate limited'}),
-            502,
-          ));
+      final client = MockClient(
+          (request) async => _jsonResponse({'errorcode': 3, 'errormessage': 'rate limited'}, 502));
       final api = ShortenerApi(client: client);
       await expectLater(
         api.shorten(service: ShortenerService.vgd, url: 'https://example.com'),
