@@ -67,3 +67,29 @@ TinyURL / iurl.tr 服务、链接安全检测、点击统计等。
 本机是 aarch64，Flutter 官方 Linux SDK 和 Android build-tools 的 aapt2 都是 x86_64，
 qemu-user 下 Dart VM 运行会崩，所以**没能在手机上直接打出 APK**。源码已完整，
 把本目录拷到电脑（Windows/macOS/Linux 均可）后执行上面的构建命令即可。
+
+## 在 GitHub 仓库自动构建（不用本地 Flutter）
+
+仓库里带了一个 GitHub Actions 工作流 `.github/workflows/build-apk.yml`：
+push / PR / 手动触发 / 打 `v*` tag 时，自动跑 `pub get → analyze → test → build apk --release`，
+并把 `app-release.apk` 作为 artifact 上传；tag 触发时还会自动挂到 Release 上。
+
+1. 在 GitHub 新建一个空仓库（不要勾选 README），然后：
+
+```bash
+git remote add origin https://github.com/<用户名>/<仓库名>.git
+git push -u origin main
+```
+
+2. 打开仓库的 **Actions**，点「Build APK」→ **Run workflow**（push 也会自动跑）。
+3. 跑完后进入该次运行，页面底部 **Artifacts → app-release-apk** 下载，解压即 `app-release.apk`。
+   （artifact 下载需要登录 GitHub；公开仓库的 Release 附件不需要登录。）
+4. 想要 Release 附件：
+
+```bash
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+构建在 GitHub 的 ubuntu-latest 上运行（x64），JDK 17 + Flutter 3.50.4 由工作流自动安装，
+不需要自己的电脑装任何东西。公开仓库 Actions 免费；私有仓库每月有 2000 分钟免费额度。
