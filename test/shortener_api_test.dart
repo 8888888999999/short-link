@@ -66,7 +66,7 @@ void main() {
       final api = ShortenerApi(client: client);
       await expectLater(
         api.shorten(
-          service: ShortenerService.isgd,
+          service: ShortenerService.vgd,
           url: 'https://example.com',
           customSuffix: 'takenname',
         ),
@@ -103,11 +103,11 @@ void main() {
           ));
       final api = ShortenerApi(client: client);
       await expectLater(
-        api.shorten(service: ShortenerService.isgd, url: 'https://example.com'),
+        api.shorten(service: ShortenerService.vgd, url: 'https://example.com'),
         throwsA(isA<ShortenerApiException>()
             .having((e) => e.httpStatus, 'httpStatus', 403)
             .having((e) => e.message, 'message', contains('Cloudflare'))
-            .having((e) => e.message, 'message', contains('v.gd'))),
+            .having((e) => e.message, 'message', contains('稍后再试'))),
       );
     });
 

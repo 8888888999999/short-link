@@ -5,7 +5,6 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../models/short_link.dart';
-import '../models/shortener_service.dart';
 import '../services/shortener_api.dart';
 import '../state/app_state.dart';
 import '../widgets/short_link_card.dart';
@@ -109,23 +108,6 @@ class _HomeScreenState extends State<HomeScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
-          SegmentedButton<ShortenerService>(
-            segments: [
-              for (final s in ShortenerService.all)
-                ButtonSegment(value: s, label: Text(s.label)),
-            ],
-            selected: {state.service},
-            onSelectionChanged: (selection) {
-              if (selection.isNotEmpty) {
-                state.service = selection.first;
-                setState(() {
-                  _error = null;
-                  _result = null;
-                });
-              }
-            },
-          ),
-          const SizedBox(height: 16),
           TextField(
             controller: _urlController,
             enabled: !_loading,

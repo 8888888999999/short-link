@@ -1,5 +1,5 @@
-/// 支持的短链服务。is.gd 与 v.gd 共用同一套 API（create.php / forward.php），
-/// 区别只在域名。自定义后缀规则：5-30 位字母、数字或下划线。
+/// 短链服务定义。只使用 v.gd（API：create.php / forward.php）。
+/// 自定义后缀规则：5-30 位字母、数字或下划线。
 class ShortenerService {
   const ShortenerService({
     required this.label,
@@ -20,21 +20,9 @@ class ShortenerService {
     customMaxLength: 30,
   );
 
-  static const isgd = ShortenerService(
-    label: 'is.gd',
-    host: 'is.gd',
-    customMinLength: 5,
-    customMaxLength: 30,
-  );
+  static const all = <ShortenerService>[vgd];
 
-  static const all = <ShortenerService>[vgd, isgd];
-
-  static ShortenerService fromHost(String host) {
-    for (final s in all) {
-      if (s.host == host) return s;
-    }
-    return vgd;
-  }
+  static ShortenerService fromHost(String host) => vgd;
 
   @override
   String toString() => label;

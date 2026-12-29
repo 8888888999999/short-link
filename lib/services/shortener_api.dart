@@ -120,16 +120,15 @@ class ShortenerApi {
       throw _fromPayload(data, resp.statusCode);
     }
 
-    // Cloudflare 人机验证（is.gd 上常见）：返回的是 HTML 挑战页而不是 JSON。
+    // Cloudflare 人机验证：返回的是 HTML 挑战页而不是 JSON。
     final challenged = resp.headers['cf-mitigated'] == 'challenge' ||
         body.contains('Just a moment') ||
         body.contains('cf-chl');
     if (challenged) {
-      final other = uri.host == 'is.gd' ? 'v.gd' : 'is.gd';
       throw ShortenerApiException(
         code: 4,
         message: '${uri.host} 被 Cloudflare 人机验证拦截（HTTP ${resp.statusCode}），'
-            '不是链接的问题，请切换到 $other 或稍后再试',
+            '请稍后再试',
         httpStatus: resp.statusCode,
       );
     }
