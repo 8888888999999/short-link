@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../models/short_link.dart';
-import 'qr_screen.dart';
+import '../screens/qr_screen.dart';
 
 /// 短链结果卡片：短链、原始链接、复制 / 打开 / 二维码。
 class ShortLinkCard extends StatelessWidget {
