@@ -57,6 +57,20 @@ flutter build appbundle --release
 
 Android 配置里 `minSdk` 设 24，targetSdk 36（与参考包一致）。
 
+## 发布签名
+
+GitHub Actions 在非 PR 构建时从仓库 Secrets 读取发布证书：
+
+- `ANDROID_KEYSTORE_BASE64`：PKCS12 证书的 Base64
+- `ANDROID_KEYSTORE_PASSWORD`：证书库密码
+- `ANDROID_KEY_PASSWORD`：私钥密码
+- `ANDROID_KEY_ALIAS`：私钥别名
+
+工作流会在构建前生成临时的 `android/key.properties`，构建后用 `apksigner` 核对证书 SHA-256 指纹：
+`10:9E:A2:2B:46:28:6B:A3:E7:43:9A:5D:B4:6A:E9:DA:2E:8F:09:AF:14:AA:AE:E6:B8:41:60:0E:1E:76:7C:8C`。
+公开证书保存在 `android/signing-cert.pem`，密码和私钥不会进入仓库或构建产物。
+本地没有配置 `android/key.properties` 时会回退到 debug 签名。
+
 ## 后续可加（参考原包，未做）
 
 批量缩短、Google Drive 备份、UTM 生成、桌面小组件、应用锁、
