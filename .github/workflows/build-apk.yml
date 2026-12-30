@@ -83,7 +83,8 @@ jobs:
           APKSIGNER="$(find "$SDK_ROOT/build-tools" -type f -name apksigner 2>/dev/null | sort -V | tail -n 1)"
           test -x "$APKSIGNER"
           "$APKSIGNER" verify --print-certs build/app/outputs/flutter-apk/app-release.apk | tee /tmp/apk-signature.txt
-          grep -qi '109ea22b46286ba3e7439a5db46ae9da2e8f09af14aaae6b841600e1e767c8c' /tmp/apk-signature.txt
+          EXPECTED="$(openssl x509 -in android/signing-cert.pem -noout -fingerprint -sha256 | sed 's/.*=//' | tr -d ':' | tr 'A-F' 'a-f')"
+          grep -qi "$EXPECTED" /tmp/apk-signature.txt
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
