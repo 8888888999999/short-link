@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../models/short_link.dart';
+import '../services/share_service.dart';
 import '../state/app_state.dart';
 import 'qr_screen.dart';
 
@@ -134,6 +135,10 @@ class _HistoryTile extends StatelessWidget {
               case 'copy':
                 await _copy(context, link.shortUrl);
                 break;
+              case 'share':
+                if (!context.mounted) return;
+                await shareShortLink(context, link);
+                break;
               case 'qr':
                 if (!context.mounted) return;
                 await Navigator.of(context).push(
@@ -149,6 +154,7 @@ class _HistoryTile extends StatelessWidget {
           },
           itemBuilder: (_) => const [
             PopupMenuItem(value: 'copy', child: Text('复制短链')),
+            PopupMenuItem(value: 'share', child: Text('分享短链')),
             PopupMenuItem(value: 'qr', child: Text('生成二维码')),
             PopupMenuItem(value: 'delete', child: Text('删除')),
           ],

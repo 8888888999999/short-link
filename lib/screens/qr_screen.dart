@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:qr_flutter/qr_flutter.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class QrScreen extends StatefulWidget {
@@ -37,6 +38,21 @@ class _QrScreenState extends State<QrScreen> {
     final uri = Uri.tryParse(_controller.text.trim());
     if (uri == null) return;
     await launchUrl(uri, mode: LaunchMode.externalApplication);
+  }
+
+  Future<void> _share() async {
+    final text = _controller.text.trim();
+    if (text.isEmpty) return;
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    try {
+      await SharePlus.instance.share(
+        ShareParams(text: text, title: '分享二维码内容'),
+      );
+    } catch (_) {
+      messenger?.showSnackBar(
+        const SnackBar(content: Text('无法打开系统分享，请稍后再试')),
+      );
+    }
   }
 
   @override
@@ -123,6 +139,12 @@ class _QrScreenState extends State<QrScreen> {
                 ),
               ),
             ],
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            onPressed: text.isEmpty ? null : _share,
+            icon: const Icon(Icons.share_rounded),
+            label: const Text('分享内容'),
           ),
         ],
       ),

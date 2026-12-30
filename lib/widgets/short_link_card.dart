@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../models/short_link.dart';
 import '../screens/qr_screen.dart';
+import '../services/share_service.dart';
 
 /// 短链结果卡片：短链、原始链接、复制 / 打开 / 二维码。
 class ShortLinkCard extends StatelessWidget {
@@ -87,6 +88,11 @@ class ShortLinkCard extends StatelessWidget {
                   ),
                   icon: const Icon(Icons.qr_code_2_rounded, size: 18),
                   label: const Text('二维码'),
+                ),
+                TextButton.icon(
+                  onPressed: () => shareShortLink(context, link),
+                  icon: const Icon(Icons.share_rounded, size: 18),
+                  label: const Text('分享'),
                 ),
               ],
             ),
